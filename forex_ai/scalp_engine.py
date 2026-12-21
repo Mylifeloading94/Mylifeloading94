@@ -10,7 +10,7 @@ TP_R = (0.5, 0.75, 1.0, 1.5, 2.0)
 GEOMS = [(s, r) for s in SL_ATR for r in TP_R]
 
 
-def sim_signals(P, sig, hold_min=240):
+def sim_signals(P, sig, hold_min=240, detail=False):
     m = P.t[1] - P.t[0] if False else int(np.median(np.diff(P.t[:2000]))); W = max(4, hold_min // m); N = len(P.c)
     idx = np.flatnonzero(sig); e = idx + 1; ok = (e + W + 1 < N) & np.isfinite(P.atr[np.minimum(idx, N - 1)])
     idx, e = idx[ok], e[ok]
@@ -38,7 +38,7 @@ def sim_signals(P, sig, hold_min=240):
         keep = np.zeros(len(e0), bool); free = -1
         for q in np.flatnonzero(good):
             if e0[q] > free: keep[q] = True; free = exit_i[q]
-        out[(sa, tr)] = (e0[keep], exit_i[keep], R[keep], d[keep])
+        out[(sa, tr)] = (e0[keep], exit_i[keep], R[keep], d[keep]) + ((entry[keep], exit_px[keep], sld[keep], np.where(issl, 1, np.where(istp, 2, np.where(isflat, 3, 4)))[keep]) if detail else ())
     return out
 
 

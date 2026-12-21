@@ -14,6 +14,10 @@ from .ta_lib import LIB
 
 OUT = os.path.join(C.ROOT, "results_univ" + os.environ.get("MODE", "") + os.environ.get("TAG", "")); os.makedirs(OUT, exist_ok=True)
 W = {"train": ("2022-11-15", "2024-07-01"), "valid": ("2024-07-01", "2026-01-01"), "final": ("2026-01-01", "2027-01-01")}
+if os.environ.get("WIN180"): W = {"train": ("2022-11-15", "2025-07-01"), "valid": ("2025-07-01", "2026-06-24"), "final": ("2026-06-24", "2027-01-01")}
+if os.environ.get("HIGHWR"):
+    from . import scalp_engine as _se
+    _se.SL_ATR = (1.5, 2.0, 2.5, 3.0); _se.TP_R = (0.15, 0.2, 0.3, 0.4, 0.5, 0.75); _se.GEOMS = [(a, b) for a in _se.SL_ATR for b in _se.TP_R]
 WTS = {k: (np.datetime64(a), np.datetime64(b)) for k, (a, b) in W.items()}
 FILTERS = ["none", "trend_align", "counter_trend", "adx>25", "adx<20", "atr_mid", "london", "ny", "cheap"]
 

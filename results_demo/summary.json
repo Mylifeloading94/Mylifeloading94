@@ -1,0 +1,69 @@
+{
+ "cost_model": "demo",
+ "commission_rt_per_lot": 7.0,
+ "spread_floor_pips": 0.25,
+ "n_pairs": 55,
+ "n_simulated": 84446,
+ "n_oos": 654,
+ "wf_pooled": {
+  "n": 654,
+  "wr": 0.4525993883792049,
+  "pf": 0.8158230667233969,
+  "exp": -0.10404620431001371,
+  "maxdd": 86.40423374335141,
+  "avg_rr": 0.9867049252938381,
+  "worst_streak": 10,
+  "total_R": -68.04621761874897
+ },
+ "portfolio_all_wf": {
+  "final_balance": 8535.810954894809,
+  "start": 10000.0,
+  "trades": 166,
+  "halted": true,
+  "n": 166,
+  "wr": 0.4036144578313253,
+  "pf": 0.689455001809243,
+  "exp": -0.18947151668323953,
+  "maxdd": 32.33829448541004,
+  "avg_rr": 1.0187469429718665,
+  "worst_streak": 9,
+  "total_R": -31.452271769417763
+ },
+ "meta_filter": {
+  "adopted": false,
+  "auc": 0.5299556213017751,
+  "n_train": 58254,
+  "n_test": 329,
+  "unfiltered": {
+   "n": 329,
+   "wr": 0.48632218844984804,
+   "pf": 0.9351862552388488,
+   "exp": -0.034829768152277014,
+   "maxdd": 25.726126494298523,
+   "avg_rr": 0.987790482096034,
+   "worst_streak": 9,
+   "total_R": -11.458993722099137
+  },
+  "top_half": {
+   "n": 165,
+   "wr": 0.503030303030303,
+   "pf": 0.8340117887964874,
+   "exp": -0.08642597210616877,
+   "maxdd": 18.862596239329868,
+   "avg_rr": 0.8239634539917106,
+   "worst_streak": 5,
+   "total_R": -14.260285397517848
+  },
+  "importances": {
+   "tpr": 0.359,
+   "atr_pct": 0.122,
+   "range_pos": 0.088,
+   "spr_atr": 0.078,
+   "rsi_dir": 0.073,
+   "adx": 0.059,
+   "hour": 0.056,
+   "body_atr": 0.053
+  },
+  "reason": "reduces losses but filtered set is not profitable (PF<=1) -> NOT deployed"
+ }
+}

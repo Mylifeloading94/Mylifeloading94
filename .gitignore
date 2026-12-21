@@ -29,3 +29,7 @@ hp_bot_backtest_results.json
 
 # Cached price data (regenerable, large)
 data/
+
+# Forex AI engine runtime state
+results*/engine_state.db
+results*/journal.csv

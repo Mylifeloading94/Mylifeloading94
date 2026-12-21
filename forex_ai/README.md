@@ -10,6 +10,7 @@ Credentials come from env vars only: `TL_EMAIL`, `TL_PASSWORD`, `TL_SERVER` (nev
 | Extra validation 2024–26 | `python -m forex_ai.extend_data` then `EXTENDED=1 python -m forex_ai.research` |
 | Frozen-config backward holdout | `python -m forex_ai.holdout USDCHF AUDJPY CADJPY` |
 | Edge diagnostics (random baseline, factors) | `python -m forex_ai.diagnostics`, `python -m forex_ai.factor_study` |
+| SMC Sniper on all pairs + XAUUSD | `python -m forex_ai.smc_research` (outputs in `results_smc/`), `python -m forex_ai.smc_holdout EURUSD XAUUSD` |
 | Paper trade (no orders) | `python -m forex_ai.trader --once` / `--loop` |
 | Demo orders (demo host only) | `ENABLE_EXECUTION=1 python -m forex_ai.trader --loop --mode demo --confirm-demo` |
 

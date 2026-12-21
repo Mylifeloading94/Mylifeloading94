@@ -28,7 +28,7 @@ def fetch(pairs):
 
 
 class PrePair(PairData):
-    def __init__(self, pair, conv, base_spread, path):
+    def __init__(self, pair, conv, base_spread, path, start="2024-03-01"):
         import forex_ai.backtest as B
         orig = B.os.path.join
         self.pair = pair
@@ -45,7 +45,7 @@ class PrePair(PairData):
         self.conv = conv.reindex(f.index, method="ffill").bfill().values
         self.comm = C.COMMISSION_RT_PER_LOT
         self.hourf = f.hour.values + f.index.minute.values / 60
-        self.start_i = int(np.searchsorted(f.index.values, np.datetime64("2024-03-01")))
+        self.start_i = int(np.searchsorted(f.index.values, np.datetime64(start)))
         self.sig_cache = {}
 
 

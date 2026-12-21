@@ -34,7 +34,12 @@ MIN_TRAIN_PF = 1.10
 
 
 def pip_size(price):
+    if price > 1000: return 0.1        # gold: 1 pip = $0.10
     return 0.01 if price > 20 else 0.0001
+
+
+def contract(pair):
+    return 100 if pair == "XAUUSD" else CONTRACT      # lotSize from the broker: 100 oz per lot
 
 
 def spread_mult_by_hour(h):

@@ -98,7 +98,7 @@ def simulate(P, strat, buf, tpr):
             exit_px = c[k] if d > 0 else c[k] + sp[k]
         gross = d * (exit_px - entry)
         conv = P.conv[e]
-        comm_px = P.comm / (C.CONTRACT * conv) if conv > 0 else 0.0   # commission per lot as price distance
+        comm_px = P.comm / (C.contract(P.pair) * conv) if conv > 0 else 0.0   # commission per lot as price distance
         R = (gross - comm_px) / sl_dist
         fd = fl[i] if d > 0 else fs[i]
         out.append((P.pair, strat, buf, tpr, d, i, e, k_exit, t[e], t[k_exit], entry, exit_px, sl, tp, sl_dist,

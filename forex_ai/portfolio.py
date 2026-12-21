@@ -32,14 +32,15 @@ def simulate_portfolio(trades, start_balance=C.START_BALANCE, risk_pct=C.RISK_PC
             exp[p["pair"][3:]] = exp.get(p["pair"][3:], 0) - p["dir"]
         if exp.get(base, 0) * r.dir >= C.MAX_PER_CURRENCY or -exp.get(quote, 0) * r.dir >= C.MAX_PER_CURRENCY: continue
         risk_usd = bal * risk_pct / 100
-        lots = np.floor(risk_usd / (r.sl_dist * C.CONTRACT * r.conv) * 100) / 100
-        if lots < 0.01 or lots * r.sl_dist * C.CONTRACT * r.conv > 2 * risk_usd: continue
-        pnl = r.dir * (r.exit - r.entry) * lots * C.CONTRACT * r.conv - C.COMMISSION_RT_PER_LOT * lots
+        K = C.contract(r.pair)
+        lots = np.floor(risk_usd / (r.sl_dist * K * r.conv) * 100) / 100
+        if lots < 0.01 or lots * r.sl_dist * K * r.conv > 2 * risk_usd: continue
+        pnl = r.dir * (r.exit - r.entry) * lots * K * r.conv - C.COMMISSION_RT_PER_LOT * lots
         pip = C.pip_size(r.entry)
         open_pos.append(dict(pair=r.pair, dir=r.dir, exit_time=r.exit_time, pnl=pnl))
         rows.append(dict(Date=et, Pair=r.pair, Position="BUY" if r.dir > 0 else "SELL", Entry=r.entry, Exit=r.exit,
                          Lots=lots, StopLoss=r.sl, TakeProfit=r.tp, PnL=pnl, Pips=r.dir * (r.exit - r.entry) / pip,
-                         Strategy=r.strategy, ExitTime=r.exit_time, Reason=r.reason, RiskPct=lots * r.sl_dist * C.CONTRACT * r.conv / bal * 100,
+                         Strategy=r.strategy, ExitTime=r.exit_time, Reason=r.reason, RiskPct=lots * r.sl_dist * K * r.conv / bal * 100,
                          DurationMin=(r.exit_time - et).total_seconds() / 60, R=r.R, BalanceBefore=bal, ConfigBuf=r.buf, ConfigTP=r.tpr))
     for p in open_pos: bal += p["pnl"]
     return pd.DataFrame(rows), bal, halted

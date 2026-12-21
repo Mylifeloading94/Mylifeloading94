@@ -40,17 +40,18 @@ def load():
 def strat_name(cfg): return cfg.split("|")[0] if isinstance(cfg, str) and cfg != "-" else "No validated strategy"
 
 
-def build_xlsx(rank, summ, trades, path):
+def build_xlsx(rank, summ, trades, path, title=None, note=None, is_name="IS", oos_name="OOS", source="Walk-forward backtest (OOS)"):
     wb = Workbook()
     # ---------------------------------------------------------------- Dashboard
     ws = wb.active; ws.title = "Dashboard"
-    ws["A1"] = "Forex Pair Ranking — walk-forward out-of-sample (Jun–Dec 21, 2026)"; ws["A1"].font = Font(bold=True, size=14)
-    ws["A2"] = ("Win Rate / PF / DD / R:R / Trades are OUT-OF-SAMPLE (strategy chosen using only earlier data). 'IS' = in-sample best config "
+    ws["A1"] = title or "Forex Pair Ranking — walk-forward out-of-sample (Jun–Dec 21, 2026)"; ws["A1"].font = Font(bold=True, size=14)
+    ws["A2"] = note or ("Win Rate / PF / DD / R:R / Trades are OUT-OF-SAMPLE (strategy chosen using only earlier data). 'IS' = in-sample best config "
                 "over Jan 1–Dec 21 and is optimistic. Costs: " + f"{C.COST_MODEL} account spreads (floor {C.SPREAD_FLOOR_PIPS} pip), commission ${C.COMMISSION_RT_PER_LOT}/lot RT, slippage.")
     ws["A2"].alignment = Alignment(wrap_text=True, vertical="top"); ws.merge_cells("A2:T2"); ws.row_dimensions[2].height = 34
     cols = ["Rank", "Currency Pair", "Strategy (deploy)", "Win Rate (OOS)", "Profit Factor (OOS)", "Max Drawdown (R, OOS)",
             "Avg Risk:Reward (OOS)", "Total Trades (OOS)", "Grade", "Confidence P(edge>0)", "Market Condition", "Status",
             "Score", "FDR q-value", "IS Trades", "IS Win Rate", "IS Profit Factor", "Spread (pips)", "Best Hour (UTC)", "Expectancy (R, OOS)"]
+    cols = [c.replace("(OOS)", f"({oos_name})").replace("IS ", f"{is_name} ") for c in cols]
     _hdr(ws, 4, cols)
     for i, r in enumerate(rank.itertuples(), 1):
         row = [i, r.pair, strat_name(r.deploy_config), _nz(r.oos_wr), _nz(r.oos_pf), _nz(r.oos_maxdd), _nz(r.oos_rr), int(r.oos_n), r.grade,
@@ -89,7 +90,7 @@ def build_xlsx(rank, summ, trades, path):
         tl.cell(i, 13, f'=IF(I{i}>0,"WIN","LOSS")')
         tl.cell(i, 14, round(float(t.RiskPct) / 100, 5)).number_format = "0.00%"
         tl.cell(i, 15, float(t.DurationMin) / 1440).number_format = "[h]:mm"
-        tl.cell(i, 16, "Walk-forward backtest (OOS)")
+        tl.cell(i, 16, source)
     end = max(n + 1, 2)
     tab = Table(displayName="Trades", ref=f"A1:P{end}"); tab.tableStyleInfo = TableStyleInfo(name="TableStyleLight1", showRowStripes=True)
     tl.add_table(tab); tl.freeze_panes = "A2"
@@ -163,11 +164,12 @@ def build_xlsx(rank, summ, trades, path):
     wb.save(path)
 
 
-def build_html(rank, summ, trades, path):
+def build_html(rank, summ, trades, path, repl=()):
     data = dict(rank=json.loads(rank.replace({np.nan: None, np.inf: None}).to_json(orient="records")),
                 eq=[round(float(x), 2) for x in ([C.START_BALANCE] + (C.START_BALANCE + trades.PnL.cumsum()).tolist())] if len(trades) else [],
                 summary=summ, model=C.COST_MODEL)
     html = HTML.replace("__DATA__", json.dumps(data, default=str))
+    for a, b in repl: html = html.replace(a, b)
     open(path, "w").write(html)
 
 

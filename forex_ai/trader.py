@@ -40,8 +40,8 @@ def recent_bars(tl, pair, days=9):
     return df[df.time + pd.Timedelta(minutes=15) <= pd.Timestamp(now)]        # drop the still-forming candle
 
 
-def lots_for(balance, risk_pct, sl_dist, conv):
-    lots = np.floor(balance * risk_pct / 100 / (sl_dist * C.CONTRACT * conv) * 100) / 100
+def lots_for(balance, risk_pct, sl_dist, conv, pair=""):
+    lots = np.floor(balance * risk_pct / 100 / (sl_dist * C.contract(pair) * conv) * 100) / 100
     return float(lots) if lots >= 0.01 else 0.0
 
 
@@ -95,7 +95,7 @@ def run_once(feed, execc, rank, store, mode, risk_pct, max_open=C.MAX_CONCURRENT
     print(f"[{dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M}] balance={bal} equity={eq} signals={len(sigs)}")
     open_n = len(execc.positions()) if mode == "demo" else 0
     for s in sigs:
-        lots = lots_for(bal or C.START_BALANCE, risk_pct, s["sl_dist"], conv_rate(feed, s["pair"]))
+        lots = lots_for(bal or C.START_BALANCE, risk_pct, s["sl_dist"], conv_rate(feed, s["pair"]), s["pair"])
         line = f"  {s['pair']} {'BUY' if s['dir'] > 0 else 'SELL'} {s['strategy']} grade={s['grade']} status={s['status']} entry={s['entry']:.5f} SL={s['sl']:.5f} TP={s['tp']:.5f} lots={lots}"
         if lots == 0: print(line + "  -> skipped: below minimum lot at this risk"); continue
         execute = (mode == "demo" and s["status"] == "Trade" and open_n < max_open)

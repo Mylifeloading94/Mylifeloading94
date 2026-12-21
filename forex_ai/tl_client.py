@@ -100,4 +100,4 @@ class TradeLocker:
         return self._req("POST", f"/trade/accounts/{self.account_id}/orders", json=body).json()
 
     def close_position(self, position_id):
-        return self._req("DELETE", f"/trade/accounts/{self.account_id}/positions/{position_id}", json={}).json()
+        return self._req("DELETE", f"/trade/positions/{position_id}", json={"qty": 0}).json()      # qty 0 = close the whole position

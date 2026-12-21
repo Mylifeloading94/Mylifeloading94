@@ -52,3 +52,42 @@ def run_tf_pair(P, strategies=None):
             if len(e0): rows.append(pd.DataFrame(dict(pair=P.pair, strategy=name, sl_atr=sa, tp_r=tr, entry_i=e0, exit_i=xi, R=R, dir=d,
                                                        entry_time=f.index.values[e0], hour=f.hour.values[e0], reg=f.regime.values[e0])))
     return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
+
+
+TRAIL_K = (1.5, 2.5, 3.5)       # chandelier distance in ATR
+INIT_SL = (1.0, 1.5)            # initial stop in ATR
+
+
+def sim_trail(P, sig, hold_min=720, sig_ok=None):
+    """Trailing-stop exit, no profit cap: stop = max(initial, highest high since entry - K*ATR) using ONLY bars before the current one.
+    Same fills/costs as sim_signals. Returns {(init_sl, K): (entry_idx, exit_idx, R, dir)}."""
+    m = int(np.median(np.diff(P.t[:2000]))); W = max(4, hold_min // m); N = len(P.c)
+    idx = np.flatnonzero(sig); e = idx + 1; ok = (e + W + 1 < N) & np.isfinite(P.atr[np.minimum(idx, N - 1)]); idx, e = idx[ok], e[ok]
+    ok = (P.t[e] - P.t[idx]) == m; idx, e = idx[ok], e[ok]
+    if not len(idx): return {}
+    d = sig[idx].astype(int); K = np.arange(W + 1); J = e[:, None] + K[None, :]
+    H, L, O, C_ = P.h[J], P.l[J], P.o[J], P.c[J]; SP, SL_ = P.sp[J], P.slip[J]; T = P.t[J]; HF = P.hourf[J]
+    gapb = np.zeros_like(HF, bool); gapb[:, 1:] = (T[:, 1:] - T[:, :-1]) > max(60, 2 * m); flat = gapb | (HF >= C.FLAT_HOUR); flat[:, 0] = False
+    entry = np.where(d > 0, P.o[e] + P.sp[e] + P.slip[e], P.o[e] - P.slip[e]); a = P.atr[idx]; comm = P.comm / (C.contract(P.pair) * np.maximum(P.conv[e], 1e-9))
+    Lg = (d > 0)[:, None]
+    # favourable extreme through the PREVIOUS bar, in bid terms for longs, ask-terms for shorts
+    fav = np.where(Lg, H, L + SP)                                    # long: bid high ; short: ask low
+    ext = np.where(Lg, np.maximum.accumulate(fav, 1), np.minimum.accumulate(fav, 1)); prev = np.concatenate([np.where(Lg, entry[:, None], entry[:, None]), ext[:, :-1]], 1)
+    prev = np.where(Lg, np.maximum(prev, entry[:, None]), np.minimum(prev, entry[:, None])); out = {}
+    r = np.arange(len(e))
+    for isl, k in [(i, k) for i in INIT_SL for k in TRAIL_K]:
+        sld = isl * a; good = (P.sp[e] + P.slip[e]) <= C.MAX_COST_FRAC * sld
+        sl0 = entry - d * sld
+        trail = np.where(Lg, prev - k * a[:, None], prev + k * a[:, None])
+        stop = np.where(Lg, np.maximum(sl0[:, None], trail), np.minimum(sl0[:, None], trail))
+        hit = np.where(Lg, L <= stop, (H + SP) >= stop); ev = flat | hit; anyev = ev.any(1); kk = np.where(anyev, ev.argmax(1), W)
+        isflat = flat[r, kk] & anyev; issl = hit[r, kk] & anyev & ~isflat; stp = stop[r, kk]
+        gapped = np.where(d > 0, O[r, kk] <= stp, O[r, kk] + SP[r, kk] >= stp) & (kk > 0)
+        px = np.where(gapped, O[r, kk], stp); ex_sl = np.where(d > 0, px - SL_[r, kk], px + SL_[r, kk])
+        ex_fl = np.where(d > 0, O[r, kk] - SL_[r, kk], O[r, kk] + SP[r, kk] + SL_[r, kk]); ex_t = np.where(d > 0, C_[r, kk], C_[r, kk] + SP[r, kk])
+        exit_px = np.where(isflat, ex_fl, np.where(issl, ex_sl, ex_t)); R = (d * (exit_px - entry) - comm) / sld; xi = e + kk
+        keep = np.zeros(len(e), bool); free = -1
+        for q in np.flatnonzero(good):
+            if e[q] > free: keep[q] = True; free = xi[q]
+        out[(isl, k)] = (e[keep], xi[keep], R[keep], d[keep])
+    return out

@@ -1,0 +1,120 @@
+{
+ "window": "2026-06-24 .. 2026-12-21",
+ "bars_through": "2026-12-21 12:15:00+00:00",
+ "per_strategy_R": {
+  "ADX trend pullback": {
+   "n": 153,
+   "wr": 0.739,
+   "pf": 1.093,
+   "exp": 0.018,
+   "maxdd": 7.047
+  },
+  "EMAPullback": {
+   "n": 97,
+   "wr": 0.897,
+   "pf": 1.508,
+   "exp": 0.045,
+   "maxdd": 2.961
+  },
+  "Engulfing at extreme": {
+   "n": 155,
+   "wr": 0.839,
+   "pf": 0.85,
+   "exp": -0.022,
+   "maxdd": 6.051
+  },
+  "Keltner fade": {
+   "n": 69,
+   "wr": 0.783,
+   "pf": 1.523,
+   "exp": 0.107,
+   "maxdd": 2.614
+  }
+ },
+ "combined_R": {
+  "n": 474,
+  "wr": 0.81,
+  "pf": 1.147,
+  "exp": 0.024,
+  "maxdd": 13.213,
+  "worst_streak": 6
+ },
+ "by_month": {
+  "2026-06": [
+   22,
+   0.818,
+   1.03
+  ],
+  "2026-07": [
+   94,
+   0.819,
+   1.28
+  ],
+  "2026-08": [
+   83,
+   0.675,
+   0.51
+  ],
+  "2026-09": [
+   95,
+   0.874,
+   1.79
+  ],
+  "2026-10": [
+   76,
+   0.868,
+   1.89
+  ],
+  "2026-11": [
+   62,
+   0.774,
+   1.02
+  ],
+  "2026-12": [
+   42,
+   0.857,
+   1.52
+  ]
+ },
+ "account": {
+  "risk_1.0%": {
+   "final_balance": 718.51,
+   "return_pct": 2.6,
+   "trades": 28,
+   "taken_of": 474,
+   "win_rate": 0.857,
+   "pf": 2.74,
+   "max_dd_pct": 0.8,
+   "halted": false,
+   "avg_win": 1.21,
+   "avg_loss": -2.66,
+   "worst_streak": 1
+  },
+  "risk_2.0%": {
+   "final_balance": 833.75,
+   "return_pct": 19.1,
+   "trades": 92,
+   "taken_of": 474,
+   "win_rate": 0.837,
+   "pf": 1.82,
+   "max_dd_pct": 3.9,
+   "halted": false,
+   "avg_win": 3.86,
+   "avg_loss": -10.91,
+   "worst_streak": 2
+  },
+  "risk_3.0%": {
+   "final_balance": 664.35,
+   "return_pct": -5.1,
+   "trades": 110,
+   "taken_of": 474,
+   "win_rate": 0.791,
+   "pf": 0.91,
+   "max_dd_pct": 15.0,
+   "halted": true,
+   "avg_win": 3.92,
+   "avg_loss": -16.37,
+   "worst_streak": 2
+  }
+ }
+}

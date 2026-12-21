@@ -28,10 +28,10 @@ FUNNEL = {}
 def _f(k): FUNNEL[k] = FUNNEL.get(k, 0) + 1
 
 
-def smc_prep(f):
+def smc_prep(f, bias_rule="1h"):
     d = f[["open", "high", "low", "close"]]
     agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
-    h1 = d.resample("1h", label="left", closed="left").agg(agg).dropna()
+    h1 = d.resample(bias_rule, label="left", closed="left").agg(agg).dropna()      # bias timeframe (1H for M15 entries)
     st = structure(h1.high.values, h1.low.values, h1.close.values)["state"]
     h1_state = pd.Series(st, index=h1.index).shift(1).reindex(f.index, method="ffill").fillna(0).values
     h4 = d.resample("4h", label="left", closed="left").agg(agg).dropna()
@@ -87,7 +87,7 @@ def find_setups(P, S, entry_mode="OTE", strict=False):
                     s["ext"] = min(s["ext"], l[i]); s["conf"] = s["conf"] or c[i] > s["lvl"]
                 else:
                     s["ext"] = max(s["ext"], h[i]); s["conf"] = s["conf"] or c[i] < s["lvl"]
-            if (not s["conf"] and i - s["j"] > 3) or i - s["j"] > 12: continue
+            if (not s["conf"] and i - s["j"] > getattr(P, "w_conf", 3)) or i - s["j"] > getattr(P, "w_life", 12): continue
             if (s["dir"] == 1 and (lv_pen := s["lvl"] - s["ext"]) > 1.5 * a) or (s["dir"] == -1 and s["ext"] - s["lvl"] > 1.5 * a): continue
             keep.append(s)
         active = keep
@@ -137,7 +137,8 @@ def find_setups(P, S, entry_mode="OTE", strict=False):
     return out
 
 
-def simulate_setups(P, setups, tp2_r=2.5, fill_win=16, max_bars=48, strict=False):
+def simulate_setups(P, setups, tp2_r=2.5, fill_win=None, max_bars=None, strict=False):
+    fill_win = fill_win or getattr(P, "w_fill", 16); max_bars = max_bars or getattr(P, "w_max", 48); gap = getattr(P, "gap_min", 60)
     N = len(P.c); o, h, l, c, atr, sp, slip = P.o, P.h, P.l, P.c, P.atr, P.sp, P.slip
     t = P.t; rows = []; free = 0
     for s in setups:
@@ -157,7 +158,7 @@ def simulate_setups(P, setups, tp2_r=2.5, fill_win=16, max_bars=48, strict=False
         tt = P.pip
         b = None
         for k in range(i + 1, min(i + 1 + fill_win, N - 1)):
-            if t[k] - t[k - 1] > 60 or P.hourf[k] >= 17: break
+            if t[k] - t[k - 1] > gap or P.hourf[k] >= 17: break
             if (d == 1 and l[k] <= s["ext"]) or (d == -1 and h[k] >= s["ext"]): break             # sweep extreme broken first
             if (d == 1 and l[k] + sp[k] <= E - tt) or (d == -1 and h[k] >= E + tt):
                 b = k; break
@@ -169,16 +170,16 @@ def simulate_setups(P, setups, tp2_r=2.5, fill_win=16, max_bars=48, strict=False
             exit2, reason, kx = sl - d * slip[b], "SL", b
         else:
             for k in range(b + 1, min(b + max_bars, N - 1) + 1):
-                if t[k] - t[k - 1] > 60 or P.hourf[k] >= C.FLAT_HOUR:
+                if t[k] - t[k - 1] > gap or P.hourf[k] >= C.FLAT_HOUR:
                     exit2 = (o[k] - slip[k]) if d == 1 else (o[k] + sp[k] + slip[k]); reason, kx = "EOD", k; break
                 if d == 1:
                     hit_stop = l[k] <= stop; hit_tp1 = (not tp1_done) and h[k] >= tp1 + 0.1 * sp[k]; hit_tp2 = tp1_done and h[k] >= tp2 + 0.1 * sp[k]
-                    gap = o[k] <= stop
+                    gapped = o[k] <= stop
                 else:
                     hit_stop = h[k] + sp[k] >= stop; hit_tp1 = (not tp1_done) and l[k] + sp[k] <= tp1 - 0.1 * sp[k]; hit_tp2 = tp1_done and l[k] + sp[k] <= tp2 - 0.1 * sp[k]
-                    gap = o[k] + sp[k] >= stop
+                    gapped = o[k] + sp[k] >= stop
                 if hit_stop:
-                    px = o[k] if gap else stop
+                    px = o[k] if gapped else stop
                     exit2 = px - d * slip[k] if d == 1 else px + slip[k]
                     reason, kx = ("BE" if tp1_done else "SL"), k; break
                 if hit_tp2: exit2, reason, kx = tp2, "TP2", k; break
@@ -204,8 +205,8 @@ VARIANTS = (("Core", "OTE", 2.5), ("Core", "CE", 2.5), ("Core", "OTE", 2.0), ("C
 PRIMARY = "Core|OTE|2.5"
 
 
-def run_pair_smc(P, variants=VARIANTS):
-    S = smc_prep(P.f); out = []; cache = {}
+def run_pair_smc(P, variants=VARIANTS, bias_rule="1h"):
+    S = smc_prep(P.f, bias_rule); out = []; cache = {}
     for level, mode, tp2 in variants:
         key = (level, mode)
         if key not in cache: cache[key] = find_setups(P, S, mode, strict=(level == "Strict"))

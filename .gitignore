@@ -33,3 +33,5 @@ data/
 # Forex AI engine runtime state
 results*/engine_state.db
 results*/journal.csv
+results_mtf/cache/
+results_mtf/all_trades.pkl

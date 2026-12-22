@@ -142,7 +142,7 @@ def main():
     if a.risk > 2.0: raise SystemExit("risk capped at 2.0% (backtest showed 3% loses)")
     feed = TradeLocker("live", allow_live=True); ex = feed
     print("account:", ex.account_id, "accNum", ex.acc_num, "mode", a.mode, "risk", a.risk)
-    universe = sorted(f[:-8] for f in os.listdir(C.DATA) if f.endswith("_M15.csv")); st = load_state()
+    universe = [x.strip() for x in open(os.path.join(os.path.dirname(__file__), "universe.txt")) if x.strip()]; st = load_state()
     while True:
         try: cycle(feed, ex, a.mode, a.risk, universe, st)
         except Exception as e: print('cycle error (will retry next bar):', str(e)[:150])

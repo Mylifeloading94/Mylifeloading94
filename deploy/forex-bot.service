@@ -1,0 +1,23 @@
+[Unit]
+Description=Forex forward trader (live, TradeLocker)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=forexbot
+WorkingDirectory=/opt/forex-bot
+EnvironmentFile=/etc/forex-bot.env
+ExecStart=/opt/forex-bot/venv/bin/python -u -m forex_ai.forward_live --mode live --confirm-live --risk 2.0 --loop
+Restart=always
+RestartSec=20
+StandardOutput=append:/opt/forex-bot/results_forward/live_run.log
+StandardError=append:/opt/forex-bot/results_forward/live_run.log
+# hardening
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
